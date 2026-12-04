@@ -13,12 +13,12 @@ interface UnmappedPinRowProps {
   onOpenContextMenu: (position: ContextMenuPosition) => void;
 }
 
-const ACTION_BUTTON_CLASS_NAME =
-  'flex size-7 items-center justify-center rounded-md text-sidebar-muted transition-colors hover:text-sidebar-text';
-
 /**
  * Chrome 側でピン留めされたまま、対応するブックマークがない行。
  * 並び順を保存できないためドラッグには対応しない。
+ *
+ * 閉じるボタンは通常のピン行と同じく、行の右端に置いた通常フローのセグメント。
+ * 絶対配置のオーバーレイにしないことで、行の高さいっぱいが常にクリック対象になる。
  */
 export function UnmappedPinRow({
   tab,
@@ -34,7 +34,7 @@ export function UnmappedPinRow({
   return (
     <div
       className={[
-        'group relative flex h-10 w-full items-center gap-3 rounded-xl pr-2 text-[15px] transition-colors',
+        'group relative flex h-10 w-full items-center gap-3 rounded-xl text-[15px] transition-colors',
         tab.active ? 'bg-sidebar-active' : 'hover:bg-sidebar-hover',
       ].join(' ')}
       style={{ paddingLeft: `${ROW_HORIZONTAL_PADDING}px` }}
@@ -50,12 +50,17 @@ export function UnmappedPinRow({
         type="button"
         onClick={onActivate}
         aria-current={tab.active ? 'page' : undefined}
-        className="flex min-w-0 flex-1 items-center text-left text-sidebar-text"
+        className="flex h-full min-w-0 flex-1 items-center text-left text-sidebar-text"
       >
         <span className="min-w-0 truncate">{title}</span>
       </button>
 
-      <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
+      <div
+        className={[
+          'flex h-full shrink-0 items-center rounded-r-xl transition-colors hover:bg-white/10',
+          showMedia ? 'w-16' : 'w-10',
+        ].join(' ')}
+      >
         {showMedia && (
           <button
             type="button"
@@ -64,7 +69,7 @@ export function UnmappedPinRow({
             }}
             aria-label={muted ? `${title} のミュートを解除` : `${title} をミュート`}
             title={muted ? 'ミュートを解除' : 'ミュート'}
-            className={ACTION_BUTTON_CLASS_NAME}
+            className="flex h-full w-6 items-center justify-center text-sidebar-muted transition-colors hover:text-sidebar-text focus-visible:outline-none"
           >
             <SpeakerIcon muted={muted} />
           </button>
@@ -74,10 +79,7 @@ export function UnmappedPinRow({
           onClick={onClose}
           aria-label={`${title} のタブを閉じる`}
           title="タブを閉じる"
-          className={[
-            ACTION_BUTTON_CLASS_NAME,
-            'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100',
-          ].join(' ')}
+          className="flex h-full flex-1 items-center justify-center text-sidebar-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-sidebar-text focus-visible:opacity-100 focus-visible:outline-none"
         >
           <CloseIcon />
         </button>
