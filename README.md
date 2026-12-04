@@ -77,4 +77,3 @@ pnpm icons
 ```
 
 サイドバー内のアイコンは [lucide-react](https://lucide.dev/)（ISC ライセンス）を使う。
-
