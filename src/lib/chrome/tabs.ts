@@ -24,9 +24,15 @@ function isMissingTabError(error: unknown): boolean {
 /**
  * タブを閉じる。すでに閉じている場合は成功として扱う。
  * 一覧の再取得前に × が押された場合など、閉じる操作とタブの消滅が競合するため。
+ * ピン留めタブは先にピン留めを解除してから閉じる。Helium はピン留めのまま閉じたタブを
+ * 休止状態のピンとして再生成するため、解除してから削除する。
  */
 export async function closeTab(tabId: number): Promise<void> {
   try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.pinned === true) {
+      await chrome.tabs.update(tabId, { pinned: false });
+    }
     await chrome.tabs.remove(tabId);
   } catch (error) {
     if (!isMissingTabError(error)) {

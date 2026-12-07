@@ -106,26 +106,59 @@ describe('onTabsChanged', () => {
 });
 
 describe('closeTab', () => {
-  it('タブを閉じる', async () => {
+  it('ピン留めタブはピン留めを解除してから閉じる', async () => {
+    const calls: string[] = [];
+    const get = vi.fn().mockResolvedValue({ id: 1, pinned: true });
+    const update = vi.fn().mockImplementation(async () => {
+      calls.push('update');
+      return { id: 1, pinned: false };
+    });
+    const remove = vi.fn().mockImplementation(async () => {
+      calls.push('remove');
+    });
+    vi.stubGlobal('chrome', { tabs: { get, update, remove } });
+
+    await closeTab(1);
+
+    expect(update).toHaveBeenCalledWith(1, { pinned: false });
+    expect(remove).toHaveBeenCalledWith(1);
+    expect(calls).toEqual(['update', 'remove']);
+  });
+
+  it('ピン留めしていないタブは閉じるだけ', async () => {
+    const get = vi.fn().mockResolvedValue({ id: 1, pinned: false });
+    const update = vi.fn();
     const remove = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('chrome', { tabs: { remove } });
+    vi.stubGlobal('chrome', { tabs: { get, update, remove } });
 
     await closeTab(1);
 
     expect(remove).toHaveBeenCalledWith(1);
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('すでに閉じているタブは成功として扱う', async () => {
+    const get = vi.fn().mockRejectedValue(new Error('No tab with id: 1.'));
+    const remove = vi.fn();
+    vi.stubGlobal('chrome', { tabs: { get, remove } });
+
+    await expect(closeTab(1)).resolves.toBeUndefined();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('取得後に閉じられたタブも成功として扱う', async () => {
+    const get = vi.fn().mockResolvedValue({ id: 1, pinned: false });
     const remove = vi.fn().mockRejectedValue(new Error('No tab with id: 1.'));
-    vi.stubGlobal('chrome', { tabs: { remove } });
+    vi.stubGlobal('chrome', { tabs: { get, remove } });
 
     await expect(closeTab(1)).resolves.toBeUndefined();
   });
 
   it('タブが存在しない以外のエラーはそのまま投げる', async () => {
     const error = new Error('Tabs cannot be edited right now');
+    const get = vi.fn().mockResolvedValue({ id: 1, pinned: false });
     const remove = vi.fn().mockRejectedValue(error);
-    vi.stubGlobal('chrome', { tabs: { remove } });
+    vi.stubGlobal('chrome', { tabs: { get, remove } });
 
     await expect(closeTab(1)).rejects.toBe(error);
   });

@@ -29,6 +29,13 @@ Feature: Arc 方式のタブ管理
     Then "Mail" のタブが閉じる
     And Pinned にピン "Mail" が残る
 
+  Scenario: マップ済みピンの × で閉じたタブは復活しない
+    Given ピン留めタブを閉じても同じ URL のピンが復活するブラウザを使っている
+    And Pinned にピン "Mail" があり、ライブタブが開いている
+    When ピン "Mail" の行にホバーして "×" をクリックする
+    Then "Mail" のタブが閉じ、しばらく待っても同じ URL のピン留めタブが現れない
+    And Pinned にピン "Mail" が閉じているピンとして残る
+
   Scenario: Today のタブを Pinned へドラッグするとピンになる
     Given Today にタブ "GitHub" がある
     And Pinned にピン "Mail" がある
@@ -68,6 +75,14 @@ Feature: Arc 方式のタブ管理
     And "News" の URL に対応するブックマークがない
     When 未マップのピン "News" の行にホバーし、右端のセグメントをクリックする
     Then "News" のタブが閉じる
+    And 未マップのピン "News" は表示されなくなる
+
+  Scenario: 未マップのピンの × で閉じたタブは復活しない
+    Given ピン留めタブを閉じても同じ URL のピンが復活するブラウザを使っている
+    And Chrome でタブ "News" がピン留めされている
+    And "News" の URL に対応するブックマークがない
+    When 未マップのピン "News" の行にホバーし、右端のセグメントをクリックする
+    Then "News" のタブが閉じ、しばらく待っても同じ URL のピン留めタブが現れない
     And 未マップのピン "News" は表示されなくなる
 
   Scenario: ブラウザ再起動後にタブがピンへ結び直される
